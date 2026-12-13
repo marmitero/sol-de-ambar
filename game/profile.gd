@@ -1,8 +1,10 @@
 extends RefCounted
 const C=preload("res://catalog.gd")
-const VERSION=1
+const Gear=preload("res://gear.gd")
+const VERSION=2
 const OLD="user://vale1.json"
-const FILE="user://perfil.json"
+const PREVIOUS="user://perfil.json"
+const FILE="user://perfil2.json"
 var error=""
 func fail(msg):
  error=msg
@@ -12,7 +14,7 @@ func number(x,limit=2147483647):
 func normalize(d):
  if !(d is Dictionary) or !(d.get("nick") is String) or !(d.get("style") is Array) or d.style.size()!=8:return {}
  var legacy=!d.has("schema")
- if !legacy and d.schema!=VERSION:return {}
+ if !legacy and d.schema!=1 and d.schema!=VERSION:return {}
  var src=d.get("stats" if legacy else "progress")
  var bag=src if legacy else d.get("inventory")
  if !(src is Dictionary) or !(bag is Dictionary) or !src.has("lv"):return {}
@@ -32,19 +34,21 @@ func normalize(d):
  out.ana_mastery=int(rank)
  out.wind_boots=out.progress.east==4 if legacy else d.get("wind_boots")
  if typeof(out.wind_boots)!=TYPE_BOOL:return {}
+ out.gear=d.get("gear") if d.get("schema")==VERSION else Gear.starter()
+ if !Gear.valid(out.gear):return {}
  return out
 func read_profile():
  var old=!FileAccess.file_exists(FILE)
- var path=OLD if old else FILE
+ var path=(PREVIOUS if FileAccess.file_exists(PREVIOUS) else OLD) if old else FILE
  if !FileAccess.file_exists(path):return {}
  var d=JSON.parse_string(FileAccess.get_file_as_string(path))
- if !(d is Dictionary) or old==d.has("schema"):return fail("Perfil incompatível. Dados preservados.")
+ if !(d is Dictionary) or (path==OLD)==d.has("schema") or (path==FILE and d.get("schema")!=VERSION):return fail("Perfil incompatível. Dados preservados.")
  var out=normalize(d)
  if out.is_empty():return fail("Perfil inválido. Dados preservados.")
  if old:
-  var backup=OLD+"."+FileAccess.get_sha256(OLD)+".bak"
-  if !FileAccess.file_exists(backup):DirAccess.copy_absolute(OLD,backup)
-  if FileAccess.get_sha256(backup)!=FileAccess.get_sha256(OLD):return fail("Falha ao copiar o perfil antigo.")
+  var backup=path+"."+FileAccess.get_sha256(path)+".bak"
+  if !FileAccess.file_exists(backup):DirAccess.copy_absolute(path,backup)
+  if FileAccess.get_sha256(backup)!=FileAccess.get_sha256(path):return fail("Falha ao copiar o perfil antigo.")
   if !write_profile(out):return fail("Não foi possível migrar. Original preservado.")
  return out
 func write_profile(data):

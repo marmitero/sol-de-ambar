@@ -1,3 +1,4 @@
+> **Validação 0.5.1** — [Catálogo e testes](docs/VALIDACAO-0.5.1.md). Nesta branch o instalador permanece na 0.5.0 estável. Para testar use a compilação de validação ou abra o projeto.
 # Sol de Âmbar
 
 RPG de ação em mundo aberto com Godot 4.5.1. **Versão estável 0.5.0** aprovada em 13/12/2026.

@@ -10,6 +10,12 @@ const Attributes=preload("res://attributes.gd")
 var profile=preload("res://profile.gd").new()
 var inventory=preload("res://inventory.gd").new()
 var stock=inventory.stock
+const Gear=preload("res://gear.gd")
+var gear=Gear.starter()
+var book
+var page
+var category=0
+var quality=0
 var mastery=0
 var boots=false
 var cam=Camera3D.new()
@@ -306,6 +312,7 @@ func start(mode):
  prompt=widget(Label.new(),335,585,610,42)
  prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  build_bag()
+ build_book()
  wind_hud=widget(Label.new(),905,407,355,58,"",14)
  dodge=widget(Label.new(),18,622,223,38,"",14)
  warning=widget(Label.new(),409,484,462,46,"",16)
@@ -477,6 +484,7 @@ func _ready():
   widget(Label.new(),390,300,600,90,profile.error)
   return
  if !loaded_profile.is_empty():
+  gear=loaded_profile.gear
   stats=loaded_profile.progress
   stock.merge(loaded_profile.inventory,true)
   mastery=loaded_profile.ana_mastery
@@ -514,6 +522,7 @@ func _ready():
   sound.append(player)
  if "--east" in OS.get_cmdline_user_args():east_check()
  if "--stride" in OS.get_cmdline_user_args():stride_check()
+ if "--gear" in OS.get_cmdline_user_args():check_gear()
  if "--qa" in OS.get_cmdline_user_args():checks()
  if "--test" in OS.get_cmdline_user_args():test()
  if "--savecheck" in OS.get_cmdline_user_args():
@@ -524,7 +533,7 @@ func _ready():
   get_tree().quit()
 func save():
  if !playing or "--test" in OS.get_cmdline_user_args() or "--qa" in OS.get_cmdline_user_args():return
- if !profile.write_profile({"schema":profile.VERSION,"progress":stats,"inventory":stock,"ana_mastery":mastery,"wind_boots":boots,"style":style,"nick":nick.text}):
+ if !profile.write_profile({"schema":profile.VERSION,"gear":gear,"progress":stats,"inventory":stock,"ana_mastery":mastery,"wind_boots":boots,"style":style,"nick":nick.text}):
   say("Falha ao salvar. Verifique o espaço disponível.")
 func say(t):
  notice.text=t
@@ -640,6 +649,7 @@ func capture():
  var opened=bag.visible or map.visible or free_mouse
  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if opened else Input.MOUSE_MODE_CAPTURED
 func panel(which):
+ book.hide()
  if which==0:
   bag.visible=!bag.visible
   map.hide()
@@ -694,6 +704,7 @@ func _input(e):
   match e.keycode:
    KEY_E:
     if !bag.visible and !map.visible:interact()
+   KEY_P:toggle_book()
    KEY_I:panel(0)
    KEY_M:panel(1)
    KEY_ESCAPE,KEY_TAB:
@@ -1102,7 +1113,7 @@ func build_bar():
  gathering.show_percentage=false
  gathering.add_theme_stylebox_override("fill",box("ffcf77"))
  gathering.hide()
- widget(Label.new(),18,666,223,38,"Tab   Cursor      M   Mapa",14)
+ widget(Label.new(),18,666,223,38,"Tab Cursor  M Mapa  P Itens",14)
 func inside(o,x,y,w,h,t="",sz=15):
  widget(o,x,y,w,h,t,sz)
  o.reparent(bag,false)
@@ -1522,4 +1533,70 @@ func east_check():
  if hero.position.z>22.7:push_error("esquiva bloqueada")
  print("EAST ",stats.east," HP ",hp," Q ",dash_cd," pillar ",hero.position.z)
  await get_tree().create_timer(0.55).timeout
+ get_tree().quit()
+
+func build_book():
+ book=inside(Panel.new(),0,0,414,472)
+ book.add_theme_stylebox_override("panel",box("0b1c24","e3b65c"))
+ page=inside(Label.new(),10,10,394,336,"",14)
+ page.reparent(book,false)
+ for i in 4:
+  var b=inside(Button.new(),10+99*i,354,96,40,Gear.RARITY[i],13)
+  b.reparent(book,false)
+  b.modulate=Color(Gear.COLORS[i])
+  b.pressed.connect(select_quality.bind(i))
+ for i in 3:
+  var b=inside(Button.new(),10+132*i,405,129,48,["‹  Anterior","P   Fechar","Próximo  ›"][i],14)
+  b.reparent(book,false)
+  b.pressed.connect(turn_page.bind(i-1))
+ book.hide()
+func toggle_book():
+ if bag.visible and book.visible:
+  panel(0)
+  return
+ if !bag.visible:panel(0)
+ book.show()
+ render_book()
+func turn_page(step):
+ if !step:toggle_book()
+ else:
+  category=posmod(category+step,6)
+  render_book()
+func select_quality(q):
+ quality=q
+ render_book()
+func render_book():
+ var lines=["CATÁLOGO    /    %s     %d de 6"%[Gear.SLOTS[category],category+1],""]
+ for j in 3:
+  var m=Gear.MODELS[category*3+j]
+  var value=m[4]+quality*maxi(1,roundi(m[4]*0.25))
+  var unit=5 if m[5]==1 else 1
+  lines.append(m[1])
+  var detail="%s +%d"%[Gear.STAT[m[3]],value]
+  if quality:detail+="    •    %s +%d a %d"%[Gear.STAT[m[5]],unit,unit*(quality+1)]
+  lines.append(detail)
+  lines.append("")
+ lines.append("Prévia   •   "+Gear.RARITY[quality])
+ for it in gear.items:
+  var m=Gear.model(it.model)
+  if m[2]==category:
+   lines.append("Na mochila   •   "+m[1])
+   lines.append("%s  /  %s  /  #%s"%[Gear.RARITY[int(it.tier)],"Vinculado" if it.bound else "Livre",it.id.left(8)])
+   break
+ page.text="\n".join(lines)
+ page.add_theme_color_override("font_color",Color(Gear.COLORS[quality]))
+func check_gear():
+ start(0)
+ toggle_book()
+ var batch={"owner":gear.owner,"items":[]}
+ for slot in 6:
+  category=slot
+  for tier in 4:
+   select_quality(tier)
+   for i in 3:batch.items.append(Gear.make(gear.owner,Gear.MODELS[slot*3+i][0],tier,false))
+ if !Gear.valid(JSON.parse_string(JSON.stringify(batch))):push_error("Série inválida")
+ batch.items.append(batch.items[0])
+ if Gear.valid(batch):push_error("Duplicação")
+ print("GEAR ",gear.owner," ",gear.items.size()," ",gear.items[0].id," ",page.size)
+ await get_tree().process_frame
  get_tree().quit()
