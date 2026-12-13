@@ -2,6 +2,9 @@
 
 Primeira publicação consolidada no GitHub. As etapas anteriores fazem parte da base 0.4.2 e não têm tags retroativas.
 
+## 0.5.0 · 13/12/2026 · Aprovada
+Catálogo, inventário e atributos separados. Perfil versionado com cópia do arquivo original, maestria de Ana e Botas do Vento permanentes.
+
 ## 0.4.2 · 13/12/2026 · Aprovada
 Correção do preenchimento da moldura no minimapa e no mapa M. Validação visual confirmada pelo responsável pelo projeto. Salvamento local compatível.
 

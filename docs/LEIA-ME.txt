@@ -1,4 +1,4 @@
-SOL DE ÂMBAR    /    A última nascente    •    0.4.2    •    Windows 64 bits
+SOL DE ÂMBAR    /    A última nascente    •    0.5.0    •    Windows 64 bits
 
 Extraia a pasta inteira e abra Jogar.bat ou Sol.exe. Mantenha Sol.pck junto dele.
 Sem login. O botão Entrar no vale inicia uma aventura solo offline.
@@ -29,8 +29,12 @@ Alt + F4    sair
 
 Um perfil por usuário do Windows. Trocar o nome mantém o progresso.
 O jogo grava aparência e progressão após alterações. A sessão recomeça na vila.
-Arquivo em %APPDATA%\Godot\app_userdata\Sol de Âmbar\vale1.json
-Para reiniciar, feche o jogo e renomeie o arquivo como cópia de segurança.
+Arquivo em %APPDATA%\Godot\app_userdata\Sol de Âmbar\perfil.json
+Na primeira abertura, se não houver perfil.json, o jogo importa vale1.json
+e mantém o original e uma cópia .bak. A versão anterior não lê o novo progresso.
+Não alterne versões esperando sincronização. A maestria preserva o grau de Ana.
+As Botas do Vento permanecem uma conquista. Caso haja erro, não edite o perfil
+com o jogo aberto. Preserve uma cópia da pasta antes de restaurar perfil.json.bak.
 
 NOVIDADES DA VERSÃO 0.2
 O perfil da 0.1 é lido automaticamente. Extraia em uma pasta nova.
@@ -97,4 +101,4 @@ Volte a Nara depois da vitória para obter 180 XP, 150 moedas, 3 elixires e
 as Botas do Vento, que reduzem a recarga da esquiva de 5 para 3 segundos.
 O bônus é automático e permanente para o perfil.
 Novos modelos Poly Haven CC0 • Flower Heliophila e Quiver Tree 01.
-Para jogar em rede, todos os participantes precisam da mesma versão 0.4.2.
+Para jogar em rede, todos os participantes precisam da mesma versão 0.5.0.

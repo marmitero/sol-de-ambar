@@ -1,8 +1,6 @@
-> **Validação 0.5.0** — Use o projeto Godot desta branch para testar a nova versão. O instalador e a distribuição abaixo continuam na versão estável 0.4.2 até aprovação. [Plano de teste](docs/VALIDACAO-0.5.0.md)
-
 # Sol de Âmbar
 
-RPG de ação em mundo aberto com Godot 4.5.1. **Versão estável 0.4.2** com minimapa e mapa completo aprovados em 13/12/2026.
+RPG de ação em mundo aberto com Godot 4.5.1. **Versão estável 0.5.0** aprovada em 13/12/2026.
 
 ## Jogar no Windows 64 bits
 
@@ -34,4 +32,4 @@ Para exportar, execute na raiz `godot --headless --path game --export-pack "Wind
 
 Use um perfil descartável de teste. Os modos de teste podem alterar o salvamento. Execute `godot --headless --path game -- --test` e repita substituindo a última opção por `--qa`, `--stride` e `--east`. Repita --east para verificar a persistência. Confira também o mapa em Windows, movimentação, saque e carregamento de perfil anterior.
 
-A main contém entregas aprovadas. A próxima etapa planejada é 0.5.0. Desenvolver em branch própria, entregar uma compilação para validação e, após aprovação, integrar à main, registrar no histórico e marcar a versão com tag vX.Y.Z. O roadmap descreve trabalho futuro.
+A main contém entregas aprovadas. A próxima etapa planejada é 0.5.1. Desenvolver em branch própria, entregar uma compilação para validação e, após aprovação, integrar à main, registrar no histórico e marcar a versão com tag vX.Y.Z. O roadmap descreve trabalho futuro.
