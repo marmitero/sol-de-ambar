@@ -1,0 +1,12 @@
+.godot/
+raw/
+*.unitypackage
+*.blend*
+base.glb
+game/hero.glb*
+game/T_Starter*
+__pycache__/
+*.log
+
+Windows/
+SolDeAmbar-*-Windows.zip
