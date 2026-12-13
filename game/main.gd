@@ -5,13 +5,19 @@ const ZONES=[Vector3(-23,0,14),Vector3(22,0,1),Vector3(-17,0,-20),Vector3(0,0,-4
 const AREAS=["Prado do Sol","Pedras de Sal","Mata Seca","Santuário"]
 const NAMES=["Saqueador","Exilado","Sentinela","Rei sem Sombra","Guardiã de Vidro","Vigia Azul","Regente do Vendaval"]
 const GOLD=Color("ffda91")
-const FILE="user://vale1.json"
+const Catalog=preload("res://catalog.gd")
+const Attributes=preload("res://attributes.gd")
+var profile=preload("res://profile.gd").new()
+var inventory=preload("res://inventory.gd").new()
+var stock=inventory.stock
+var mastery=0
+var boots=false
 var cam=Camera3D.new()
 var ui=CanvasLayer.new()
 var hero
 var style=[0,2,0,0,0,0,0,0]
 var options=["Rosto","Cabelo","Barba","Nariz","Paleta","Traje","Ombreiras","Elmo"]
-var counts=[2,11,11,11,4,2,2,2]
+var counts=Catalog.STYLE
 var buttons=[]
 var nick
 var address
@@ -48,7 +54,7 @@ var icons=[]
 
 var clock=0.0
 var playing=false
-var stats={"lv":1,"xp":0,"gold":12,"herbs":0,"ore":0,"pots":3,"rank":0,"stage":0,"kills":0,"wins":0,"crystal":0,"sigils":0,"vault":0,"tonic":0,"contracts":0,"bounty":0,"east":0,"watch":0}
+var stats=Catalog.PROGRESS.duplicate()
 var hp=100.0
 var mana=100.0
 var cds=[0.0,0.0,0.0,0.0,0.0]
@@ -465,13 +471,18 @@ func _ready():
  widget(Label.new(),50,124,370,40,"I    /    A última nascente do vale",17)
  nick=widget(LineEdit.new(),50,178,370,42,"Viajante")
  nick.max_length=15
- if FileAccess.file_exists(FILE):
-  var d=JSON.parse_string(FileAccess.get_file_as_string(FILE))
-  if d is Dictionary:
-   stats.merge(d.stats,true)
-   for k in stats:stats[k]=int(stats[k])
-   style=d.style.map(func(i):return int(i))
-   nick.text=d.nick
+ var loaded_profile=profile.read_profile()
+ if profile.error!="":
+  set_process(false)
+  widget(Label.new(),390,300,600,90,profile.error)
+  return
+ if !loaded_profile.is_empty():
+  stats=loaded_profile.progress
+  stock.merge(loaded_profile.inventory,true)
+  mastery=loaded_profile.ana_mastery
+  boots=loaded_profile.wind_boots
+  style=loaded_profile.style
+  nick.text=loaded_profile.nick
  for i in 8:
   var y=233+i*46
   widget(Button.new(),50,y,45,40,"‹",24).pressed.connect(cycle.bind(i,-1))
@@ -506,19 +517,19 @@ func _ready():
  if "--qa" in OS.get_cmdline_user_args():checks()
  if "--test" in OS.get_cmdline_user_args():test()
  if "--savecheck" in OS.get_cmdline_user_args():
-  print("SAVE ",stats.gold, " ",nick.text)
+  print("SAVE ",stock.gold, " ",nick.text)
   start(0)
-  stats.gold+=1
+  stock.gold+=1
   save()
   get_tree().quit()
 func save():
  if !playing or "--test" in OS.get_cmdline_user_args() or "--qa" in OS.get_cmdline_user_args():return
- var f=FileAccess.open(FILE,FileAccess.WRITE)
- if f:f.store_string(JSON.stringify({"stats":stats,"style":style,"nick":nick.text}))
+ if !profile.write_profile({"schema":profile.VERSION,"progress":stats,"inventory":stock,"ana_mastery":mastery,"wind_boots":boots,"style":style,"nick":nick.text}):
+  say("Falha ao salvar. Verifique o espaço disponível.")
 func say(t):
  notice.text=t
  msgtime=3.5
-func maxhp():return (20 if stats.vault==2 else 0)+100+15*(stats.lv-1)+stats.rank*10
+func maxhp():return Attributes.life(stats,mastery)
 func xp(n):
  stats.xp+=n
  while stats.xp>=stats.lv*65:
@@ -542,7 +553,7 @@ func interact():
    if stats.sigils & (1<<i):say("Este selo já está aceso.")
    else:
     stats.sigils |= 1<<i
-    stats.crystal+=1
+    stock.crystal+=1
     burst(ALTARS[i],2.8,Color.AQUAMARINE)
     say("Selo recuperado   •   +1 cristal e 30 XP")
     xp(30)
@@ -552,8 +563,8 @@ func interact():
   elif stats.vault==0:say("Derrote a Guardiã de Vidro e volte ao cofre.")
   elif stats.vault==1:
    stats.vault=2
-   stats.gold+=85
-   stats.tonic+=2
+   stock.gold+=85
+   stock.tonic+=2
    say("Coração de vidro   •   +20 de vida máxima, 85 moedas e 2 elixires")
    xp(90)
    hp=maxhp()
@@ -563,33 +574,32 @@ func interact():
   if hero.position.distance_to(npcs[i].position)>3:continue
   if i==0:
    if stats.stage==0:
-    if stats.herbs<2:say("Lia  •  Traga duas flores solares. Procure ao norte da vila.")
+    if stock.herbs<2:say("Lia  •  Traga duas flores solares. Procure ao norte da vila.")
     else:
-     stats.herbs-=2
+     stock.herbs-=2
      stats.stage=1
-     stats.gold+=20
+     stock.gold+=20
      say("Lia  •  A água voltou! Siga o caminho até o Prado do Sol.")
      xp(45)
    elif stats.stage==5:
     stats.wins+=1
-    stats.gold+=100
+    stock.gold+=100
     stats.stage=1
     say("O vale floresce!   +100 ouro   •   Nova jornada disponível")
     xp(100)
    else:say("Lia  •  Siga a estrada. Abra o mapa com M para localizar a próxima região.")
   elif i==1:
-   if stats.gold>=8:
-    stats.gold-=8
-    stats.pots+=1
+   if inventory.pay(8):
+    stock.pots+=1
     say("Ivo  •  Poção adquirida por 8 moedas.")
    else:say("Ivo  •  Uma poção custa 8 moedas.")
   else:
-   if stats.rank>=5:say("Ana  •  Sua armadura já atingiu o grau máximo.")
-   elif stats.ore>=2 and stats.gold>=20:
-    stats.rank+=1
-    stats.gold-=20
-    stats.ore-=2
-    say("Ana  •  Grau %d   /   +10 vida e +5 ataque"%stats.rank)
+   if mastery>=5:say("Ana  •  Sua armadura já atingiu o grau máximo.")
+   elif stock.ore>=2 and stock.gold>=20:
+    mastery+=1
+    stock.gold-=20
+    stock.ore-=2
+    say("Ana  •  Grau %d   /   +10 vida e +5 ataque"%mastery)
    else:say("Ana  •  Preciso de 2 minérios e 20 moedas para reforçar seu traje.")
   save()
   return
@@ -616,7 +626,7 @@ func finish_pickup():
  if !n[0].visible or hero.position.distance_to(n[0].position)>2.81:return
  n[0].hide()
  n[2]=42
- stats[["herbs","ore","crystal"][n[1]]]+=1
+ inventory.gather(n[1])
  sound[1].play()
  say("+1 "+CAPTIONS[5+n[1]])
  xp(7)
@@ -650,23 +660,18 @@ func do_action(i):
     yaw=0
     say("Você retornou à Vila do Poço.")
   5:
-   if stats.herbs>=2:
-    stats.herbs-=2
-    stats.pots+=1
+   if inventory.craft(0):
     say("Você preparou uma poção.")
     save()
    else:say("Colete duas flores solares para preparar uma poção.")
   6:
-   if stats.crystal>0 and stats.herbs>0:
-    stats.crystal-=1
-    stats.herbs-=1
-    stats.tonic+=1
+   if inventory.craft(1):
     say("Elixir preparado. Use 4 para ativar.")
     save()
    else:say("O elixir pede uma flor solar e um cristal.")
   7:
-   if stats.tonic and tonic_time<=0:
-    stats.tonic-=1
+   if stock.tonic and tonic_time<=0:
+    stock.tonic-=1
     tonic_time=45
     mana=100
     burst(hero.position,2,Color.AQUAMARINE)
@@ -721,8 +726,8 @@ func cast(i):
  if pending.size() or dash_time>0:return
  if cds[i]>0:return
  if i==3:
-  if hp>=maxhp() or !stats.pots:return
-  stats.pots-=1
+  if hp>=maxhp() or !stock.pots:return
+  stock.pots-=1
   hp=min(maxhp(),hp+75)
   cds[3]=4
   sound[1].play()
@@ -746,7 +751,7 @@ func cast(i):
  mana-=[0,24,35][i]
  sound[0].play()
  burst(dst if i==2 else hero.position,[1.35,5.5,1.5][i],GOLD if i!=2 else Color.AQUAMARINE)
- var damage=int((13+stats.lv*3+stats.rank*5)*[1,1.7,2.5][i]*(1.3 if tonic_time>0 else 1.0))
+ var damage=int((Attributes.attack(stats,mastery))*[1,1.7,2.5][i]*(1.3 if tonic_time>0 else 1.0))
  for j in targets:
   if client:
    if connected():request_hit.rpc_id(1,j,i,damage)
@@ -768,12 +773,12 @@ func hit(j,d):
    if guests[id].dest.distance_to(m.h.position)<17:reward.rpc_id(id,m.type)
 @rpc("authority","call_remote","reliable")
 func reward(t):
- stats.gold+=6+t*4
+ stock.gold+=6+t*4
  stats.bounty+=1
  if stats.bounty>=6:
   stats.contracts+=1
   stats.bounty=0
-  stats.gold+=30
+  stock.gold+=30
   say("Caçada concluída   •   +30 moedas")
  if t==5 and stats.east==1:
   stats.watch+=1
@@ -791,7 +796,7 @@ func reward(t):
   if stats.kills>=(1 if t==3 else 3):
    stats.stage+=1
    stats.kills=0
-   stats.pots+=1
+   stock.pots+=1
    say("Região libertada  •  +1 poção")
  xp(24+t*13)
 @rpc("authority","call_remote","reliable")
@@ -999,14 +1004,14 @@ func update_ui():
  power.value=mana
  var t=stats.stage
  var dest=Vector3(0,0,31)
- var task="Leve 2 flores a Lia   •   %d/2"%min(stats.herbs,2)
+ var task="Leve 2 flores a Lia   •   %d/2"%min(stock.herbs,2)
  if t in [1,2,3,4]:
   dest=ZONES[t-1]
   task=AREAS[t-1]+"   •   "+NAMES[t-1]+"  %d/%d"%[stats.kills,1 if t==4 else 3]
  elif t==5:task="Volte a Lia para receber a recompensa"
  var v=(dest-hero.position).rotated(Vector3.UP,-yaw)
  var arrow=["↑","↗","→","↘","↓","↙","←","↖"][posmod(roundi(atan2(v.x,-v.z)*4/PI),8)]
- quest.text="A ÚLTIMA NASCENTE     %s  %d m\n%s\nXP   %d / %d     •     %d moedas"%[arrow,v.length(),task,stats.xp,stats.lv*65,stats.gold]
+ quest.text="A ÚLTIMA NASCENTE     %s  %d m\n%s\nXP   %d / %d     •     %d moedas"%[arrow,v.length(),task,stats.xp,stats.lv*65,stock.gold]
  refresh_bar()
 func solid(p,x,z=0.0,angle=0.0,source=null):
  blocks.append([Vector3(p.x,0,p.z),x,z,angle,source])
@@ -1122,17 +1127,17 @@ func build_bag():
  inside(Label.new(),12,326,390,132,"WASD   Mover      Shift   Correr      E   Interagir\nMouse   Girar      Roda   Zoom      R   Vila\nEspaço ou clique   Atacar      1 / 2   Habilidades\n3   Poção      4   Elixir      I   Fechar mochila\nM   Mapa      Tab ou Esc   Alternar cursor",14)
  bag.hide()
 func refresh_bar():
- var quantities=[stats.herbs,stats.ore,stats.crystal,stats.gold,stats.pots,stats.tonic,(stats.sigils&1)+((stats.sigils>>1)&1)+((stats.sigils>>2)&1),13+stats.lv*3+stats.rank*5]
+ var quantities=[stock.herbs,stock.ore,stock.crystal,stock.gold,stock.pots,stock.tonic,(stats.sigils&1)+((stats.sigils>>1)&1)+((stats.sigils>>2)&1),Attributes.attack(stats,mastery)]
  var keys=["Esp.","1","2","3","4","R","I"]
  for j in 7:
   var id=[0,1,2,3,8,4,11][j]
   var timer=[cds[0],cds[1],cds[2],cds[3],tonic_time,cds[4],0][j]
-  var extra=[""," · 24"," · 35"," ×"+str(stats.pots)," ×"+str(stats.tonic),"",""][j]
+  var extra=[""," · 24"," · 35"," ×"+str(stock.pots)," ×"+str(stock.tonic),"",""][j]
   hot[j].text=keys[j]+"  "+CAPTIONS[id]+extra if timer<=0 else keys[j]+"   %.1f s"%timer
   hot[j].modulate=Color("9affcf") if j==4 and timer>0 else (Color("98a3ac") if timer>0 or (j==1 and mana<24) or (j==2 and mana<35) else Color.WHITE)
- strip.text="Flores  %d    Minério  %d    Cristais  %d"%[stats.herbs,stats.ore,stats.crystal]
+ strip.text="Flores  %d    Minério  %d    Cristais  %d"%[stock.herbs,stock.ore,stock.crystal]
  if bag.visible:
-  info.text="MOCHILA    •    Grau %d / 5\nVitórias %d     Contratos %d     Grupo %d"%[stats.rank,stats.wins,stats.contracts,guests.size()+1]
+  info.text="Maestria de Ana    •    Grau %d / 5\nVitórias %d     Contratos %d     Grupo %d"%[mastery,stats.wins,stats.contracts,guests.size()+1]
   for j in 8:items[j].text=["Flor","Minério","Cristal","Ouro","Poção","Elixir","Selos","Dano"][j]+"  "+str(quantities[j])
  for i in 3:
   relics[i].text="Selo %d   •   %s"%[i+1,"Aceso" if stats.sigils & (1<<i) else "Ativar"]
@@ -1169,7 +1174,7 @@ func test():
  map.show()
  await get_tree().process_frame
  stats.stage=0
- stats.herbs=0
+ stock.herbs=0
  for i in [0,2]:
   hero.position=nodes[i][0].position
   interact()
@@ -1212,7 +1217,7 @@ func test():
 func checks():
  start(0)
  await get_tree().process_frame
- print("PROFILE ",stats.gold," ",stats.wins," ",stats.lv," ",stats.stage," ",stats.sigils)
+ print("PROFILE ",stock.gold," ",stats.wins," ",stats.lv," ",stats.stage," ",stats.sigils)
  var walk=travel(Vector3(0,0,28),Vector3(0,0,-6),false)
  print("passagem norte ",walk)
  if walk.z>22.1:push_error("saída norte")
@@ -1268,7 +1273,7 @@ func checks():
  panel(0)
  hero.position=nodes[0][0].position+Vector3.BACK
  var start_pos=hero.position
- var count=stats.herbs
+ var count=stock.herbs
  interact()
  var key=InputEventKey.new()
  key.keycode=KEY_W
@@ -1281,18 +1286,18 @@ func checks():
  interact()
  await get_tree().create_timer(0.44).timeout
  print("LOCK ",hero.position.distance_to(start_pos)," ",motion," ",duration)
- if hero.position!=start_pos or stats.herbs!=count or motion!="PickUp":push_error("deslizou")
+ if hero.position!=start_pos or stock.herbs!=count or motion!="PickUp":push_error("deslizou")
  await get_tree().create_timer(0.57).timeout
- print("UNLOCK ",hero.position.distance_to(start_pos)," ",stats.herbs-count)
- if hero.position==start_pos or stats.herbs!=count+1:push_error("coleta")
+ print("UNLOCK ",hero.position.distance_to(start_pos)," ",stock.herbs-count)
+ if hero.position==start_pos or stock.herbs!=count+1:push_error("coleta")
  key.pressed=false
  Input.parse_input_event(key)
- stats.herbs=3
- stats.crystal=1
+ stock.herbs=3
+ stock.crystal=1
  do_action(5)
  do_action(6)
  do_action(7)
- if stats.herbs!=0 or stats.crystal!=0 or tonic_time<=0:push_error("itens")
+ if stock.herbs!=0 or stock.crystal!=0 or tonic_time<=0:push_error("itens")
  print("OK")
  get_tree().quit()
 func stride_check():
@@ -1406,8 +1411,9 @@ func briefing():
   2:say("Nara  •  Enfrente o Regente. Saia do círculo vermelho antes do impacto!")
   3:
    stats.east=4
-   stats.gold+=150
-   stats.tonic+=3
+   boots=true
+   stock.gold+=150
+   stock.tonic+=3
    xp(180)
    say("Botas do Vento   •   Esquiva a cada 3 s, 150 moedas e 3 elixires")
   4:say("Nara  •  A estrada está livre. Suas Botas do Vento estão equipadas.")
@@ -1435,7 +1441,7 @@ func evade():
  dash_dir=move_input()
  if dash_dir==Vector3.ZERO:dash_dir=Vector3.FORWARD.rotated(Vector3.UP,yaw)
  dash_time=0.26
- dash_cd=3.0 if stats.east==4 else 5.0
+ dash_cd=Attributes.cooldown(boots)
  hero.rotation.y=atan2(dash_dir.x,dash_dir.z)
  busy=0
  burst(hero.position,1.15,Color("80e7fa"))
@@ -1473,7 +1479,7 @@ func east_check():
  if stats.east==4:
   start(0)
   evade()
-  print("RELOAD ",stats.east," ",stats.watch," ",dash_cd," ",stats.gold)
+  print("RELOAD ",stats.east," ",stats.watch," ",dash_cd," ",stock.gold)
   if dash_cd!=3 or stats.watch!=3:push_error("reload")
   await get_tree().create_timer(0.3).timeout
   get_tree().quit()
@@ -1504,9 +1510,9 @@ func east_check():
  hero.position=GUIDE+Vector3.RIGHT
  busy=0
  interact()
- var money=stats.gold
+ var money=stock.gold
  interact()
- if stats.east!=4 or stats.gold!=money:push_error("recompensa")
+ if stats.east!=4 or stock.gold!=money:push_error("recompensa")
  hero.position=Vector3(0,0,28)
  dash_cd=0
  yaw=0

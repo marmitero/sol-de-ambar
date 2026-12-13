@@ -1,0 +1,104 @@
+SOL DE ÂMBAR    /    A última nascente    •    0.5.0    •    Windows 64 bits
+
+Extraia a pasta inteira e abra Jogar.bat ou Sol.exe. Mantenha Sol.pck junto dele.
+Sem login. O botão Entrar no vale inicia uma aventura solo offline.
+As setas mudam as peças do personagem. Arraste com o botão direito para girar.
+O elmo esconde o cabelo. Selecionar outro cabelo remove o elmo.
+
+PRIMEIROS PASSOS
+Siga ao norte da vila. Colete duas flores marcadas com E e volte a Lia.
+A vila recupera vida. Compre poções com Ivo e leve 2 minérios e 20 moedas
+a Ana para ganhar dano e vida. Existem 5 graus de melhoria.
+Use M para abrir o mapa do vale. A seta clara indica seu personagem.
+O leque acompanha a câmera. O norte fica sempre no topo.
+Use a roda para aproximar o terreno e revelar recursos e inimigos.
+Arraste com o botão esquerdo para explorar e clique com o direito para
+voltar à visão geral. G alterna os ícones nos dois mapas.
+Flores, minérios e cristais têm os mesmos símbolos usados na mochila.
+Triângulos vermelhos marcam inimigos próximos.
+Vença três adversários em cada região na ordem indicada e enfrente o Rei
+sem Sombra. Volte à guia para a recompensa. Você pode repetir as caçadas.
+
+CONTROLES
+WASD e Shift    andar e correr       Mouse livre e roda    câmera e zoom
+Espaço ou clique esquerdo segurado   atacar o alvo próximo automaticamente
+1    pulso em área     2    raio à distância     3    beber poção
+C    preparar poção com duas flores     E    interagir ou comprar
+R    voltar à vila     I    mochila e ajuda     M    mapa     Tab ou Esc    cursor / fechar painéis
+Alt + F4    sair
+
+Um perfil por usuário do Windows. Trocar o nome mantém o progresso.
+O jogo grava aparência e progressão após alterações. A sessão recomeça na vila.
+Arquivo em %APPDATA%\Godot\app_userdata\Sol de Âmbar\perfil.json
+Na primeira abertura, se não houver perfil.json, o jogo importa vale1.json
+e mantém o original e uma cópia .bak. A versão anterior não lê o novo progresso.
+Não alterne versões esperando sincronização. A maestria preserva o grau de Ana.
+As Botas do Vento permanecem uma conquista. Caso haja erro, não edite o perfil
+com o jogo aberto. Preserve uma cópia da pasta antes de restaurar perfil.json.bak.
+
+NOVIDADES DA VERSÃO 0.2
+O perfil da 0.1 é lido automaticamente. Extraia em uma pasta nova.
+Use a mesma versão em todos os computadores da sessão.
+Na personalização, mantenha o botão direito para girar a prévia.
+Na aventura, basta mover o mouse. I e M soltam o cursor. Tab permite clicar na barra.
+Durante a coleta, espere a barra terminar. Segurar W retoma o movimento depois.
+As habilidades mostram custo de energia e tempo de recarga. Clique na mochila
+para usar consumíveis ou fabricar itens. A mochila não pausa os inimigos.
+
+Missão paralela • Coração de vidro
+Procure os três selos no mapa e pressione E junto a cada altar. Visite a
+Câmara de Vidro, no nordeste. Depois de ativar os três selos, derrote a
+Guardiã e abra o cofre central com E. A recompensa inclui +20 de vida máxima.
+V   fabricar elixir com uma flor e um cristal
+4   consumir elixir para restaurar energia e ganhar +30% de dano por 45 s
+Cada seis inimigos derrotados completam uma caçada e rendem mais 30 moedas.
+Os materiais e o progresso são salvos. O efeito do elixir termina ao sair.
+
+REDE LOCAL EXPERIMENTAL
+Somente em rede de confiança. Uma pessoa clica em Hospedar. Nas outras máquinas,
+informe o IPv4 local do anfitrião no campo de rede e pressione Conectar.
+UDP 24876. Até 8 participantes contando o anfitrião. 127.0.0.1 é a própria máquina.
+Inimigos compartilhados. Recompensas em até 17 m. Coleta, missões e inventário
+são individuais. Não há servidor persistente, autenticação ou proteção antitrapaça.
+Não exponha a porta à internet. A conexão entre máquinas não foi testada.
+
+CRÉDITOS
+Godot 4.5.1 • https://godotengine.org/license/
+Synty Studios • Sidekick Starter 1.0.4 • peças modulares e paletas do pacote
+https://github.com/ia-projects-jp/sidekick • 87929437366b001ec396d1ace6ff5aa93d19a858
+Uso no projeto do comprador. Preserve as condições da licença do pacote.
+Quaternius • Universal Animation Library Standard, CC0, oito clipes adaptados
+https://quaternius.itch.io/universal-animation-library
+Poly Haven • https://polyhaven.com/collections/namaqualand
+Quiver Tree 02, Wild Rooibos Bush, Flower Empodium, Flower Ursinia,
+Namaqualand Cliff 02, Rocks 01, Boulder 03 e Crystalline Iceplant. Texturas Aerial Grass Rock e Gravelly Sand.
+Panorama Kloofendal 48d Partly Cloudy Pure Sky 2K. Sparse Grass e Grass Path 2. Recursos CC0.
+Origem das conversões otimizadas e objetos da vila (incluindo casa, poço,
+mercado e carroça) • github.com/marmitero/colony-world, 301d7161.
+O projeto é independente. Nenhum repositório de origem foi alterado.
+
+VERSÃO 0.3  /  LUZ E MOVIMENTO
+Extraia em uma pasta nova. Para jogar em grupo, atualize todos os participantes.
+O jogo continua usando o perfil anterior.
+• Cabelos, barba e elmo acompanham a cabeça ou mandíbula durante as animações.
+• Passadas ajustadas pela distância percorrida e pela escala do inimigo.
+• Patrulhas com destinos, pausas e transição para a perseguição.
+• Luz diurna, névoa mais leve, trilhas de bordas irregulares e relevo por normal maps.
+
+VERSÃO 0.4  /  DESFILADEIRO AZUL
+
+Vá até Nara, a cartógrafa junto ao poço da vila. Pressione E para aceitar
+a missão. Siga a estrada a leste e derrote três Vigias
+Azuis. Continue rumo ao norte até o Regente do Vendaval. O mapa (M)
+e o painel de missão indicam o trajeto. É possível iniciar a qualquer nível.
+Recomenda-se reforçar o traje e levar poções e elixires.
+
+Use Q com WASD para uma esquiva direcional. Sem direção, você avança
+para a frente da câmera. A esquiva não dá invulnerabilidade. O círculo
+vermelho marca onde o Regente vai atingir o chão. Saia pela lateral antes
+do impacto. Abaixo de metade da vida, a área cresce e o tempo diminui.
+Volte a Nara depois da vitória para obter 180 XP, 150 moedas, 3 elixires e
+as Botas do Vento, que reduzem a recarga da esquiva de 5 para 3 segundos.
+O bônus é automático e permanente para o perfil.
+Novos modelos Poly Haven CC0 • Flower Heliophila e Quiver Tree 01.
+Para jogar em rede, todos os participantes precisam da mesma versão 0.5.0.
